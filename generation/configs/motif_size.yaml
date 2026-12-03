@@ -20,9 +20,9 @@ model:                      # score network s_theta
   hidden_dims: {dx: 256, de: 64, dy: 64, n_head: 8, dim_ffX: 256, dim_ffE: 64}
 
 classifier:                 # time-dependent classifier phi_t (same backbone)
-  num_layers: 3
+  num_layers: 6
   num_classes: 3
-  num_epochs: 30000         # upper bound; the best-validation epoch is kept
+  num_epochs: 800           # the best-validation epoch is kept (epoch 637 for the released classifier)
   warmup_epochs: 101        # checkpoints are kept only after this many epochs
 
 train:
@@ -45,8 +45,8 @@ ckpt:
 
 sampler:
   ood: 0.0                 # exploration strength lambda in [0, 1); 0 = class-conditional GDSS (GDSS-CC)
-  ood_size: 2               # shift of the largest node count; != 0 switches to the uniform node-count prior
-                            # paper grid: ood_size in {1, ..., 5} (reported there as lambda = 0.01 * ood_size); reported setting: 2
+  ood_size: 5               # shift of the largest node count; != 0 switches to the uniform node-count prior
+                            # paper grid: ood_size in {1, ..., 5} (reported there as lambda = 0.01 * ood_size); Table 1 setting: 5
   weight_x_classifier: 0.5  # r_1, guidance weight on node features
   weight_adj_classifier: 0.0  # r_2, guidance weight on the adjacency matrix
   predictor: Euler
@@ -56,7 +56,7 @@ sampler:
 
 sample:
   n_graphs: 18000
-  batch_size: 1500
+  batch_size: 1000
   class_ratio: [1, 1, 1]
   use_ema: True
   noise_removal: True

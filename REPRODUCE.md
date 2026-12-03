@@ -13,7 +13,7 @@ steps and classifier guidance on the node features only (`weight_adj_classifier 
 | split | config | score net (layers / epochs) | classifier (layers) | SDE X / A | solver | r₁ | generated set |
 |---|---|---|---|---|---|---|---|
 | Motif-basis | `motif_basis.yaml` | 8 / 28,000 | 5 | VP(0.1, 1) / VP(0.1, 1) | Euler–Maruyama + Langevin (snr 0.2, scale 0.7) | 0.5 | 18,000 graphs, 3 classes |
-| Motif-size | `motif_size.yaml` | 8 / 28,000 | 3 | VP(0.1, 1) / VP(0.1, 1) | Euler–Maruyama + Langevin (snr 0.2, scale 0.7) | 0.5 | 18,000 graphs, 3 classes |
+| Motif-size | `motif_size.yaml` | 8 / 28,000 | 6 | VP(0.1, 1) / VP(0.1, 1) | Euler–Maruyama + Langevin (snr 0.2, scale 0.7) | 0.5 | 18,000 graphs, 3 classes |
 | CMNIST-color | `cmnist_color.yaml` | 8 / 20,000 | 3 | VP(0.1, 1) / VP(0.1, 1) | Euler–Maruyama + Langevin (snr 0.2, scale 0.7) | 0.5 | 42,000 graphs, 10 classes |
 | SST2-length | `sst2_length.yaml` | 8 / 2,000 | 3 | VP(0.1, 1) / VP(0.1, 1) | Euler–Maruyama | 0.5 | 25,000 graphs, 2 classes |
 | HIV-scaffold | `hiv_scaffold.yaml` | 9 / 1,000 | 1 | VP(0.1, 1) / VE(0.2, 1) | reverse diffusion | 0.1 | 25,000 molecules, inactive : active = 24 : 1 |
@@ -27,12 +27,12 @@ steps and classifier guidance on the node features only (`weight_adj_classifier 
   `Uniform{data.min_node_num, …, max_node_num + ood_size}`. On the size / length splits exploration is
   realised through this node-count prior with `sampler.ood = 0`.
 
-| split | explored values | reported setting (config default) |
+| split | explored values | Table 1 setting (config default) |
 |---|---|---|
 | Motif-basis | `sampler.ood` ∈ {0.01, …, 0.05} | 0.04 |
 | CMNIST-color | `sampler.ood` ∈ {0.05, 0.1} | 0.05 |
 | HIV-scaffold | `sampler.ood` ∈ {0.1, 0.2, 0.3}, node-count prior Uniform{2, …, 30}, i.e. at most 30 atoms (`sampler.ood_size=-20`) | 0.1 |
-| Motif-size | `sampler.ood_size` ∈ {1, …, 5} (the paper reports it as λ = 0.01 per added node) | 2 |
+| Motif-size | `sampler.ood_size` ∈ {1, …, 5} (the paper reports it as λ = 0.01 per added node) | 5 |
 | SST2-length | `sampler.ood_size` ∈ {1, …, 14} (λ = 0.01 per added node) | 6 |
 | HIV-size | `sampler.ood_size` ∈ {-10, …, -50} (the paper reports it as λ = 0.01 per 10 removed nodes): node-count prior Uniform{`data.min_node_num`, …, 70 + ood_size}, i.e. at most 60, 50, 40, 30 or 20 atoms (training molecules have up to 70) | -30 with `data.min_node_num` = 20: Uniform{20, …, 40}, i.e. at most 40 atoms |
 
@@ -41,8 +41,9 @@ classifier guidance (GDSS-CC in the paper).
 
 **GPU memory.** Sampling memory grows with `batch_size × max_node_num²`. The default batch sizes were chosen
 for a 141 GB GPU (NVIDIA H200); Motif-basis, whose classifier has 5 layers, occupies about 130 GB of it at the
-default batch of 3,000. Reduce `sample.batch_size` on smaller GPUs (`sample.n_graphs` must be a multiple of
-it). The batch size changes which random numbers a graph receives, not the distribution of the generated set.
+default batch of 3,000, and Motif-size, whose classifier has 6 layers, about 104 GB at the default batch of
+1,000. Reduce `sample.batch_size` on smaller GPUs (`sample.n_graphs` must be a multiple of it). The batch size
+changes which random numbers a graph receives, not the distribution of the generated set.
 
 ### 1.2 Downstream classification (stage 2)
 
@@ -88,9 +89,9 @@ R=results
 ### Table 1 (CODA, checkpoint selected on OOD validation)
 
 ```bash
-# stage 1: every config holds the exploration setting reported in the paper
+# stage 1: every config holds its Table 1 setting (section 1.1)
 (cd generation && python main.py sample --config configs/motif_basis.yaml  --out samples/motif_basis/lam0.04)
-(cd generation && python main.py sample --config configs/motif_size.yaml   --out samples/motif_size/size2)
+(cd generation && python main.py sample --config configs/motif_size.yaml   --out samples/motif_size/size5)
 (cd generation && python main.py sample --config configs/cmnist_color.yaml --out samples/cmnist_color/lam0.05)
 (cd generation && python main.py sample --config configs/sst2_length.yaml  --out samples/sst2_length/size6)
 (cd generation && python main.py sample --config configs/hiv_scaffold.yaml --out samples/hiv_scaffold/lam0.1_n2-30)
@@ -101,7 +102,7 @@ R=results
 
 # stage 2: 10 seeds
 (cd classification && python train.py --dataset motif_basis  --aug ../$S/motif_basis/lam0.04.pkl        --trials 10 --out ../$R/motif_basis/coda/results.json)
-(cd classification && python train.py --dataset motif_size   --aug ../$S/motif_size/size2.pkl           --trials 10 --out ../$R/motif_size/coda/results.json)
+(cd classification && python train.py --dataset motif_size   --aug ../$S/motif_size/size5.pkl           --trials 10 --out ../$R/motif_size/coda/results.json)
 (cd classification && python train.py --dataset cmnist_color --aug ../$S/cmnist_color/lam0.05.pkl       --trials 10 --out ../$R/cmnist_color/coda/results.json)
 (cd classification && python train.py --dataset sst2_length  --aug ../$S/sst2_length/size6.pkl          --trials 10 --out ../$R/sst2_length/coda/results.json)
 (cd classification && python train.py --dataset hiv_scaffold --aug ../$S/hiv_scaffold/lam0.1_n2-30.txt  --trials 10 --out ../$R/hiv_scaffold/coda/results.json)

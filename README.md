@@ -118,7 +118,7 @@ GOOD protocol) and at the best epoch of the ID-validation split.
 | `sampler.weight_x_classifier`, `sampler.weight_adj_classifier` | classifier-guidance weights r₁ (node features) and r₂ (adjacency) |
 | `sample.n_graphs`, `sample.batch_size`, `sample.seed` | size of the generated set, sampling batch, random seed |
 
-Every config defaults to the exploration setting reported in the paper; `--set` changes single entries (an unknown key
+Every config defaults to its Table 1 exploration setting; `--set` changes single entries (an unknown key
 is an error). A generated set consists of `<out>.pkl` (networkx graphs) or `<out>.txt` (SMILES),
 `<out>_labels.pkl` and `<out>_confidences.pkl`. Sampling writes a per-round checkpoint
 (`<out>.partial.pkl`) and resumes from it when it is restarted with the same settings.
