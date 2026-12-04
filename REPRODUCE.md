@@ -17,7 +17,7 @@ steps and classifier guidance on the node features only (`weight_adj_classifier 
 | CMNIST-color | `cmnist_color.yaml` | 8 / 20,000 | 3 | VP(0.1, 1) / VP(0.1, 1) | Euler–Maruyama + Langevin (snr 0.2, scale 0.7) | 0.5 | 42,000 graphs, 10 classes |
 | SST2-length | `sst2_length.yaml` | 8 / 2,000 | 3 | VP(0.1, 1) / VP(0.1, 1) | Euler–Maruyama | 0.5 | 25,000 graphs, 2 classes |
 | HIV-scaffold | `hiv_scaffold.yaml` | 9 / 1,000 | 1 | VP(0.1, 1) / VE(0.2, 1) | reverse diffusion | 0.1 | 25,000 molecules, inactive : active = 24 : 1 |
-| HIV-size | `hiv_size.yaml` | 9 / 500 | 1 | VP(0.1, 1) / VE(0.2, 1) | reverse diffusion | 0.1 | 26,000 molecules, inactive : active = 25 : 1 |
+| HIV-size | `hiv_size.yaml` | 9 / 500 | 1 | VP(0.1, 1) / VE(0.2, 1) | reverse diffusion | 1.0 | 26,000 molecules, inactive : active = 25 : 1 |
 
 **Exploration.** Two knobs control how far the generated set departs from the training distribution:
 
@@ -54,7 +54,7 @@ seed + 10, …
 |---|---|---|---|---|---|---|---|---|---|
 | Motif-basis | GIN | 5 | 100 (selection after epoch 80) | 1e-3 | 80 | 32 | 0.5 | AdamW (amsgrad) | 676 |
 | Motif-size | GIN | 5 | 100 | 1e-3 | – | 32 | 1.0 | AdamW (amsgrad) | 676 |
-| CMNIST-color | GIN-Virtual | 5 | 100 | 1e-3 | – | 128 | 0 | AdamW (amsgrad) | 676 |
+| CMNIST-color | GIN-Virtual | 5 | 100 | 1e-3 | – | 32 | 0 | AdamW (amsgrad) | 676 |
 | SST2-length | GIN-Virtual | 3 | 200 | 1e-3 | 150 | 32 | 0 | AdamW (amsgrad) | 676 |
 | HIV-scaffold | GIN-Virtual | 3 | 200 | 1e-4 | 150 | 32 | 0 | Adam | 133 |
 | HIV-size | GIN-Virtual | 3 | 100 | 1e-3 | – | 32 | 0 | Adam | 133 |

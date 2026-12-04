@@ -51,7 +51,7 @@ sampler:
   ood_size: -30             # shift of the largest node count; != 0 switches to the uniform node-count prior
                             # -30 -> node-count prior Uniform{20..40} (data.min_node_num = 20), i.e. at most 40 atoms;
                             # paper grid: ood_size in {-10, ..., -50} (lambda = 0.01 per 10 removed nodes)
-  weight_x_classifier: 0.1  # r_1, guidance weight on node features
+  weight_x_classifier: 1.0  # r_1, guidance weight on node features
   weight_adj_classifier: 0.0  # r_2, guidance weight on the adjacency matrix
   predictor: Reverse
   corrector: None

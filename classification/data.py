@@ -26,7 +26,7 @@ DATASETS = {
                        backbone='GIN', model_layer=5, epochs=100, milestones=[], lr=1e-3, batch_size=32,
                        test_epoch=0, var_weight=1.0, optimizer='adamw', seed=676, aug=dict(min_confidence=0.9)),
     'cmnist_color': dict(good='GOODCMNIST', domain='color', type='syn', num_classes=10, dim_node=3, task='multiclass',
-                         backbone='vGIN', model_layer=5, epochs=100, milestones=[], lr=1e-3, batch_size=128,
+                         backbone='vGIN', model_layer=5, epochs=100, milestones=[], lr=1e-3, batch_size=32,
                          test_epoch=0, var_weight=0.0, optimizer='adamw', seed=676, aug=dict(min_confidence=0.9)),
     'sst2_length': dict(good='GOODSST2', domain='length', type='real', task='binary',
                         backbone='vGIN', model_layer=3, epochs=200, milestones=[150], lr=1e-3, batch_size=32,
