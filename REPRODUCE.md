@@ -57,7 +57,7 @@ seed + 10, …
 | CMNIST-color | GIN-Virtual | 5 | 100 | 1e-3 | – | 32 | 0 | AdamW (amsgrad) | 676 |
 | SST2-length | GIN-Virtual | 3 | 200 | 1e-3 | 150 | 32 | 0 | AdamW (amsgrad) | 676 |
 | HIV-scaffold | GIN-Virtual | 3 | 200 | 1e-4 | 150 | 32 | 0 | Adam | 133 |
-| HIV-size | GIN-Virtual | 3 | 100 | 1e-3 | – | 32 | 0 | Adam | 133 |
+| HIV-size | GIN-Virtual | 3 | 100 | 5e-3 | – | 32 | 0 | Adam | 133 |
 
 Hidden size 300, dropout 0.5, no weight decay, mean pooling. On SST2-length the depth, epochs, learning-rate
 schedule and batch size are those of the ERM configuration of the GOOD benchmark.
