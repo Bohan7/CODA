@@ -138,28 +138,3 @@ python evaluation/mol_metrics.py --train_smiles data/goodhiv_train_smiles.txt sa
   The embeddings come from the encoder passed as `--pretrain_ckpt` (a model saved with `--save_ckpt`), or from
   a randomly initialised encoder when none is given. `--ood_filter_per_class` applies the threshold within
   every class.
-
-## 3. Differences from the code used for the paper
-
-The release is a cleaned version of the research code: the samplers of all datasets and the six downstream
-scripts were merged, unused branches were removed, and checkpoints were re-saved without pickled Python
-objects. With the same seed the release reproduces the research code bit for bit: identical generated
-graphs / molecules on every dataset (on CPU and on GPU), and identical GNN weights after two epochs of
-downstream training on every split (on CPU; GIN-Virtual on HIV and SST2 was compared with a single thread,
-because multi-threaded CPU training of these models is not reproducible from run to run). The following
-behaviour differs on purpose:
-
-* Generated molecules whose SMILES is empty are dropped together with their label and confidence (the
-  research code dropped only the SMILES, which shifted the alignment of the remaining entries).
-* The `label` attribute stored inside the generated networkx graphs of CMNIST / SST2 is the graph's own
-  label (it was a copy of one fixed label; training always used `<set>_labels.pkl`, which is unchanged).
-* Binary labels of generated SST2 graphs are stored as floats, which avoids a type error when a batch
-  contains generated graphs only. A final training batch that would hold a single graph is dropped.
-* The molecule sampler no longer reads the training SMILES before sampling. This changes the state of the
-  random generator, so a fixed seed gives a different (equally distributed) HIV set than the research code.
-* Default sampling batch sizes fit a single GPU; the paper's sets were sampled with larger batches.
-* The generate-then-filter baselines score every generated graph and threshold over the whole set by
-  default. The research scripts did not score the last incomplete batch of 64 generated graphs on CMNIST,
-  SST2 and HIV, and thresholded within every class on Motif-basis (`--ood_filter_per_class`).
-* Data preparation with RDKit 2025.09 kekulises 3 of the 22,889 HIV-scaffold training molecules (6 of
-  24,926 for HIV-size) differently from the files the released checkpoints were trained on.
