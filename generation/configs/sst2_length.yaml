@@ -4,7 +4,7 @@ data:
   dir: ./data
   node_features: attr
   batch_size: 64
-  min_node_num: 1          # lower bound of the node-count prior when sampler.ood_size != 0
+  min_node_num: 7          # lower bound of the node-count prior when sampler.ood_size != 0
   max_node_num: 7
   max_feat_num: 768
   perm_mix: True
@@ -56,7 +56,7 @@ sampler:
 
 sample:
   n_graphs: 25000
-  batch_size: 2500
+  batch_size: 25000
   class_ratio: [1, 1]
   use_ema: True
   noise_removal: True

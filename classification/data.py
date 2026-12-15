@@ -13,8 +13,8 @@ from GOOD.utils.data import from_smiles
 
 # Per-dataset settings of the main results in the paper (every value can be overridden on the command line).
 # `milestones` are the epochs at which the learning rate is multiplied by 0.1; `var_weight` is the weight of the
-# variance penalty between the mean loss on original and on generated graphs. `aug` describes how a generated
-# set is used:
+# variance penalty between the mean loss on original and on generated graphs; `weight_decay` is 0 where it is not
+# given. `aug` describes how a generated set is used:
 #   min_confidence   keep generated graphs whose classifier confidence p(y | G) reaches this value
 #                    (graphs: >=, molecules: >; None = no confidence filter)
 #   max_per_class    (molecules) keep at most this many most-confident molecules of class 0 / class 1
@@ -30,7 +30,8 @@ DATASETS = {
                          test_epoch=0, var_weight=0.0, optimizer='adamw', seed=676, aug=dict(min_confidence=0.9)),
     'sst2_length': dict(good='GOODSST2', domain='length', type='real', task='binary',
                         backbone='vGIN', model_layer=3, epochs=200, milestones=[150], lr=1e-3, batch_size=32,
-                        test_epoch=0, var_weight=0.0, optimizer='adamw', seed=676, aug=dict(min_confidence=0.9)),
+                        test_epoch=0, var_weight=0.0, optimizer='adamw', weight_decay=1e-2, seed=676,
+                        aug=dict(min_confidence=0.9)),
     'hiv_scaffold': dict(good='GOODHIV', domain='scaffold', type='mol', num_classes=1, task='binary_auc',
                          backbone='vGIN', model_layer=3, epochs=200, milestones=[150], lr=1e-4, batch_size=32,
                          test_epoch=0, var_weight=0.0, optimizer='adam', seed=133,

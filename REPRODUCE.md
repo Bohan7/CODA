@@ -33,7 +33,7 @@ steps and classifier guidance on the node features only (`weight_adj_classifier 
 | CMNIST-color | `sampler.ood` ∈ {0.05, 0.1} | 0.05 |
 | HIV-scaffold | `sampler.ood` ∈ {0.1, 0.2, 0.3}, node-count prior Uniform{2, …, 30}, i.e. at most 30 atoms (`sampler.ood_size=-20`) | 0.1 |
 | Motif-size | `sampler.ood_size` ∈ {1, …, 5} (the paper reports it as λ = 0.01 per added node) | 5 |
-| SST2-length | `sampler.ood_size` ∈ {1, …, 14} (λ = 0.01 per added node) | 6 |
+| SST2-length | `sampler.ood_size` ∈ {1, …, 14} (λ = 0.01 per added node) | 6 with `data.min_node_num` = 7: Uniform{7, …, 13} |
 | HIV-size | `sampler.ood_size` ∈ {-10, …, -50} (the paper reports it as λ = 0.01 per 10 removed nodes): node-count prior Uniform{`data.min_node_num`, …, 70 + ood_size}, i.e. at most 60, 50, 40, 30 or 20 atoms (training molecules have up to 70) | -30 with `data.min_node_num` = 20: Uniform{20, …, 40}, i.e. at most 40 atoms |
 
 `sampler.ood=0 sampler.ood_size=0` turns exploration off, which gives plain class-conditional sampling with
@@ -41,9 +41,10 @@ classifier guidance (GDSS-CC in the paper).
 
 **GPU memory.** Sampling memory grows with `batch_size × max_node_num²`. The default batch sizes were chosen
 for a 141 GB GPU (NVIDIA H200); Motif-basis, whose classifier has 5 layers, occupies about 130 GB of it at the
-default batch of 3,000, and Motif-size, whose classifier has 6 layers, about 104 GB at the default batch of
-1,000. Reduce `sample.batch_size` on smaller GPUs (`sample.n_graphs` must be a multiple of it). The batch size
-changes which random numbers a graph receives, not the distribution of the generated set.
+default batch of 3,000, Motif-size, whose classifier has 6 layers, about 104 GB at the default batch of 1,000,
+and SST2-length, which samples all 25,000 graphs in one batch, about 110 GB. Reduce `sample.batch_size` on
+smaller GPUs (`sample.n_graphs` must be a multiple of it). The batch size changes which random numbers a graph
+receives, not the distribution of the generated set.
 
 ### 1.2 Downstream classification (stage 2)
 
@@ -59,8 +60,9 @@ seed + 10, …
 | HIV-scaffold | GIN-Virtual | 3 | 200 | 1e-4 | 150 | 32 | 0 | Adam | 133 |
 | HIV-size | GIN-Virtual | 3 | 100 | 5e-3 | – | 32 | 0 | Adam | 133 |
 
-Hidden size 300, dropout 0.5, no weight decay, mean pooling. On SST2-length the depth, epochs, learning-rate
-schedule and batch size are those of the ERM configuration of the GOOD benchmark.
+Hidden size 300, dropout 0.5, mean pooling; weight decay 1e-2 on SST2-length and none on the other splits. On
+SST2-length the depth, epochs, learning-rate schedule and batch size are those of the ERM configuration of the
+GOOD benchmark.
 The variance penalty (`--var_weight`) is the variance between the mean loss on the original and on the generated
 graphs of a batch, added to the loss.
 

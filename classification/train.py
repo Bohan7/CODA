@@ -209,7 +209,7 @@ def main():
     parser.add_argument('--test_epoch', type=int, default=None, help='checkpoints are selected after this epoch')
     parser.add_argument('--batch_size', type=int, default=None)
     parser.add_argument('--lr', type=float, default=None)
-    parser.add_argument('--weight_decay', type=float, default=0.0)
+    parser.add_argument('--weight_decay', type=float, default=None)
     parser.add_argument('--milestones', nargs='*', type=int, default=None,
                         help='epochs at which the learning rate is multiplied by --lr_gamma (no values: no decay)')
     parser.add_argument('--lr_gamma', type=float, default=0.1)
@@ -231,6 +231,11 @@ def main():
     for key in ('backbone', 'model_layer', 'epochs', 'milestones', 'test_epoch', 'batch_size', 'lr', 'var_weight', 'seed'):
         if getattr(args, key) is None:
             setattr(args, key, spec[key])
+    if args.weight_decay is None:
+        args.weight_decay = spec.get('weight_decay', 0.0)
+    if args.weight_decay and torch.device(args.device).type == 'cpu':
+        # with weight decay many weights become subnormal floats, which are very slow on CPUs
+        torch.set_flush_denormal(True)
     if args.epochs <= args.test_epoch:
         parser.error(f'--epochs ({args.epochs}) must exceed --test_epoch ({args.test_epoch}): '
                      'checkpoints are only selected after test_epoch')
