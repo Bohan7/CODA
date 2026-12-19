@@ -93,6 +93,27 @@ Each dataset directory holds the score network (`score.pth`), the time-dependent
 (`classifier.pth`) and the node-count statistics of the training graphs (`train_node_flags.pt`), so sampling
 does not need the generator's training files.
 
+## Generated sets
+
+The generated set of every split at its Table 1 setting is hosted in the same Hub repository, under `samples/`.
+Each set is the graphs (`.pkl`, networkx) or molecules (`.txt`, SMILES) plus `_labels.pkl` and `_confidences.pkl`.
+
+| split | generated set | size |
+|---|---|---|
+| GOOD-Motif, basis | `samples/motif_basis/lam0.04.pkl` | 18,000 graphs |
+| GOOD-Motif, size | `samples/motif_size/size5.pkl` | 18,000 graphs |
+| GOOD-CMNIST, color | `samples/cmnist_color/lam0.05.pkl` | 42,000 graphs |
+| GOOD-SST2, length | `samples/sst2_length/size6.pkl` | 25,000 graphs |
+| GOOD-HIV, scaffold | `samples/hiv_scaffold/lam0.1_n2-30.txt` | 24,999 molecules |
+| GOOD-HIV, size | `samples/hiv_size/n20-40.txt` | 26,000 molecules |
+
+```bash
+# from the repository root -> generation/samples/<split>/ (about 2.3 GB)
+python -c "from huggingface_hub import snapshot_download; snapshot_download('BobbbWang/CODA', allow_patterns=['samples/*'], local_dir='generation')"
+```
+
+The stage-2 commands in `REPRODUCE.md` read these paths, so the downstream experiments can run without sampling.
+
 ## Quick start
 
 ```bash
